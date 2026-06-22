@@ -1,0 +1,33 @@
+{
+  "name": "line-endings-converter",
+  "version": "1.0.0",
+  "description": "CLI tool to convert line endings (LF/CRLF) on files changed from the default git branch",
+  "main": "dist/index.js",
+  "bin": {
+    "lecvt": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/index.ts",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "keywords": [
+    "line-endings",
+    "crlf",
+    "lf",
+    "git",
+    "cli"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "commander": "^15.0.0",
+    "simple-git": "^3.36.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.0.0",
+    "tsx": "^4.22.4",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.9"
+  }
+}
