@@ -25,6 +25,10 @@ tests/
   lineEndings.test.ts   # unit tests for lineEndings.ts
   git.test.ts           # unit tests for git.ts (uses tmp git repos)
   integration.test.ts   # end-to-end flow in a real tmp git repo
+skill/
+  SKILL.md        # agentskills.io skill — when/how to use lecvt
+  install.sh      # POSIX installer (Claude Code, Codex, agentskills)
+  install.ps1     # PowerShell installer (same targets, Windows paths)
 ```
 
 ## Key design decisions
@@ -47,6 +51,14 @@ tests/
 - Unit tests for pure functions in `lineEndings.ts` and `git.ts` belong in their respective test files.
 - Integration tests in `integration.test.ts` spin up real tmp git repos with `execSync` — keep this pattern, do not mock git.
 - Tests must be idempotent and clean up after themselves (`afterAll` removes tmp dirs).
+
+## Skill directory
+
+`skill/` contains the lecvt AI agent skill (agentskills.io convention). It is distribution-only — not part of the build or test pipeline.
+
+- Do not import or reference anything from `skill/` in `src/`.
+- Do not run the install scripts as part of `npm test` or `npm run build`.
+- If you edit `skill/SKILL.md`, keep the frontmatter valid: `name` must be `lecvt`, `description` must start with `Use when`, no workflow summary in the description field.
 
 ## What NOT to do
 

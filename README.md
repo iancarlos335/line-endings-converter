@@ -52,6 +52,25 @@ lecvt --to lf --base develop --write
 3. For each file: skips binaries (null-byte heuristic on first 8 KB), checks current line endings, converts if needed.
 4. Prints a per-file summary and a total count.
 
+## AI Agent Skill
+
+A skill file for Claude Code, Codex, and Gemini/agentskills is included under `skill/`. It teaches agents when and how to invoke `lecvt` (PR diff cleanup, line ending normalization).
+
+**Install on POSIX (macOS, Linux, Git Bash):**
+```sh
+sh skill/install.sh
+```
+
+**Install on Windows (PowerShell):**
+```powershell
+pwsh skill/install.ps1
+```
+
+Both scripts copy `skill/SKILL.md` to:
+- `~/.claude/skills/lecvt/` (Claude Code)
+- `~/.codex/skills/lecvt/` (Codex)
+- `~/.agents/skills/lecvt/` (Gemini / agentskills)
+
 ## Development
 
 ```sh
