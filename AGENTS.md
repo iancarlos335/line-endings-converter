@@ -28,7 +28,7 @@ tests/
 skill/
   SKILL.md        # agentskills.io skill — when/how to use lecvt
 scripts/
-  install.sh      # POSIX installer (Claude Code, Codex, agentskills)
+  install.sh      # POSIX installer (Claude Code, Codex, agentskills, Antigravity)
   install.ps1     # PowerShell installer (same targets, Windows paths)
 ```
 

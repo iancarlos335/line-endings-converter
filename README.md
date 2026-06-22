@@ -70,6 +70,7 @@ Both scripts copy `skill/SKILL.md` to:
 - `~/.claude/skills/lecvt/` (Claude Code)
 - `~/.codex/skills/lecvt/` (Codex)
 - `~/.agents/skills/lecvt/` (Gemini / agentskills)
+- `~/.gemini/skills/lecvt/` (Antigravity / agy)
 
 ## Development
 

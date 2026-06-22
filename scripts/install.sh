@@ -14,3 +14,4 @@ install_skill() {
 install_skill "$HOME/.claude/skills"
 install_skill "$HOME/.codex/skills"
 install_skill "$HOME/.agents/skills"
+install_skill "$HOME/.gemini/skills"
