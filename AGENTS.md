@@ -27,6 +27,7 @@ tests/
   integration.test.ts   # end-to-end flow in a real tmp git repo
 skill/
   SKILL.md        # agentskills.io skill — when/how to use lecvt
+scripts/
   install.sh      # POSIX installer (Claude Code, Codex, agentskills)
   install.ps1     # PowerShell installer (same targets, Windows paths)
 ```
@@ -56,7 +57,9 @@ skill/
 
 `skill/` contains the lecvt AI agent skill (agentskills.io convention). It is distribution-only — not part of the build or test pipeline.
 
-- Do not import or reference anything from `skill/` in `src/`.
+- `skill/` contains only the distributable artifact (`SKILL.md`). Do not add scripts or tooling there.
+- `scripts/` contains the installers. They resolve `../skill/SKILL.md` relative to their own location — keep this path correct if either directory is renamed.
+- Do not import or reference anything from `skill/` or `scripts/` in `src/`.
 - Do not run the install scripts as part of `npm test` or `npm run build`.
 - If you edit `skill/SKILL.md`, keep the frontmatter valid: `name` must be `lecvt`, `description` must start with `Use when`, no workflow summary in the description field.
 

@@ -1,4 +1,4 @@
-$skillFile = Join-Path $PSScriptRoot "SKILL.md"
+$skillFile = Join-Path (Split-Path $PSScriptRoot -Parent) "skill\SKILL.md"
 
 $providers = @(
     "$env:USERPROFILE\.claude\skills",

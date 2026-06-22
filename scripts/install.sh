@@ -1,8 +1,8 @@
 #!/usr/bin/env sh
 set -e
 
-SKILL_DIR="$(cd "$(dirname "$0")" && pwd)"
-SKILL_FILE="$SKILL_DIR/SKILL.md"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+SKILL_FILE="$SCRIPT_DIR/../skill/SKILL.md"
 
 install_skill() {
   dest="$1/lecvt"

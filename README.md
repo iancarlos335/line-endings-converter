@@ -5,7 +5,7 @@ A CLI tool that converts line endings (LF ↔ CRLF) on files changed from the de
 ## Installation
 
 ```sh
-npm install -g line-endings-converter
+npm install -g .
 ```
 
 Or link locally for development:
@@ -58,12 +58,12 @@ A skill file for Claude Code, Codex, and Gemini/agentskills is included under `s
 
 **Install on POSIX (macOS, Linux, Git Bash):**
 ```sh
-sh skill/install.sh
+sh scripts/install.sh
 ```
 
 **Install on Windows (PowerShell):**
 ```powershell
-pwsh skill/install.ps1
+pwsh scripts/install.ps1
 ```
 
 Both scripts copy `skill/SKILL.md` to:
