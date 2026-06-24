@@ -1,6 +1,6 @@
 # lecvt — Line Endings Converter
 
-A CLI tool that converts line endings (LF ↔ CRLF) on files changed from the default git branch. Only touches files you actually modified, leaving everything else untouched.
+A CLI tool that converts line endings (LF ↔ CRLF) on files changed in the current branch or working tree. Only touches files you actually modified, leaving everything else untouched.
 
 ## Installation
 
@@ -30,10 +30,10 @@ lecvt --to <lf|crlf> [--write] [--base <branch>]
 # Preview which changed files would be converted to LF
 lecvt --to lf
 
-# Actually convert changed files to CRLF
+# Actually convert changed files to CRLF and stage successful results
 lecvt --to crlf --write
 
-# Diff against a specific branch
+# Use a specific branch as the committed-change base
 lecvt --to lf --base develop --write
 ```
 
@@ -48,9 +48,10 @@ lecvt --to lf --base develop --write
 ## How it works
 
 1. Detects the default base branch (or uses `--base`).
-2. Runs `git diff <base>...HEAD --name-only` to find changed files.
+2. Collects candidate files from committed branch changes, staged changes, unstaged changes, and untracked files.
 3. For each file: skips binaries (null-byte heuristic on first 8 KB), checks current line endings, converts if needed.
-4. Prints a per-file summary and a total count.
+4. In `--write` mode, stages successful conversions and reports an error if Git normalization prevents a committable diff.
+5. Prints a per-file summary and a total count.
 
 ## AI Agent Skill
 

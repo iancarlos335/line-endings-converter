@@ -2,7 +2,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { parseArgs } from './cli';
-import { resolveBaseBranch, getChangedFiles } from './git';
+import { resolveBaseBranch, getChangedFiles, hasTrackedChange, stageFile } from './git';
 import { isBinary, detectLineEnding, convertLineEnding, LineEnding } from './lineEndings';
 
 const DIVIDER = '─'.repeat(50);
@@ -131,6 +131,20 @@ async function run(): Promise<void> {
       try {
         const converted = convertLineEnding(content, options.to);
         fs.writeFileSync(absPath, converted, 'utf8');
+        await stageFile(absPath, cwd);
+        const committable = await hasTrackedChange(absPath, cwd);
+        if (!committable) {
+          results.push({
+            relPath,
+            status: {
+              kind: 'error',
+              message:
+                'Git EOL normalization prevented a committable change. Check .gitattributes or core.autocrlf.',
+            },
+          });
+          hasError = true;
+          continue;
+        }
       } catch (err) {
         results.push({ relPath, status: { kind: 'error', message: (err as Error).message } });
         hasError = true;

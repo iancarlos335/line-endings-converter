@@ -6,13 +6,15 @@ const mockGitInstance = {
   branchLocal: vi.fn(),
   remote: vi.fn(),
   diff: vi.fn(),
+  raw: vi.fn(),
+  add: vi.fn(),
 };
 
 vi.mock('simple-git', () => ({
   simpleGit: vi.fn(() => mockGitInstance),
 }));
 
-import { resolveBaseBranch, getChangedFiles } from '../src/git';
+import { resolveBaseBranch, getChangedFiles, hasTrackedChange, stageFile } from '../src/git';
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -53,8 +55,15 @@ describe('resolveBaseBranch', () => {
 });
 
 describe('getChangedFiles', () => {
+  beforeEach(() => {
+    mockGitInstance.raw.mockResolvedValue('');
+  });
+
   it('returns resolved absolute paths from diff output', async () => {
-    mockGitInstance.diff.mockResolvedValue('src/app.ts\nREADME.md\n');
+    mockGitInstance.diff
+      .mockResolvedValueOnce('src/app.ts\nREADME.md\n')
+      .mockResolvedValueOnce('')
+      .mockResolvedValueOnce('');
     const files = await getChangedFiles('main', '/project');
     expect(files).toEqual([
       path.resolve('/project', 'src/app.ts'),
@@ -63,7 +72,10 @@ describe('getChangedFiles', () => {
   });
 
   it('filters empty lines from diff output', async () => {
-    mockGitInstance.diff.mockResolvedValue('\nsrc/app.ts\n\n');
+    mockGitInstance.diff
+      .mockResolvedValueOnce('\nsrc/app.ts\n\n')
+      .mockResolvedValueOnce('')
+      .mockResolvedValueOnce('');
     const files = await getChangedFiles('main', '/project');
     expect(files).toHaveLength(1);
   });
@@ -72,5 +84,73 @@ describe('getChangedFiles', () => {
     mockGitInstance.diff.mockResolvedValue('');
     const files = await getChangedFiles('main', '/project');
     expect(files).toEqual([]);
+  });
+
+  it('includes committed, unstaged, staged, and untracked files', async () => {
+    mockGitInstance.diff
+      .mockResolvedValueOnce('committed.ts\n')
+      .mockResolvedValueOnce('unstaged.ts\n')
+      .mockResolvedValueOnce('staged.ts\n');
+    mockGitInstance.raw.mockResolvedValue('new.txt\n');
+
+    const files = await getChangedFiles('main', '/project');
+
+    expect(files).toEqual([
+      path.resolve('/project', 'committed.ts'),
+      path.resolve('/project', 'unstaged.ts'),
+      path.resolve('/project', 'staged.ts'),
+      path.resolve('/project', 'new.txt'),
+    ]);
+    expect(mockGitInstance.raw).toHaveBeenCalledWith(['ls-files', '--others', '--exclude-standard']);
+  });
+
+  it('deduplicates overlapping paths across git sources', async () => {
+    mockGitInstance.diff
+      .mockResolvedValueOnce('src/app.ts\nshared.ts\n')
+      .mockResolvedValueOnce('shared.ts\n')
+      .mockResolvedValueOnce('src/app.ts\n');
+    mockGitInstance.raw.mockResolvedValue('shared.ts\nuntracked.ts\n');
+
+    const files = await getChangedFiles('main', '/project');
+
+    expect(files).toEqual([
+      path.resolve('/project', 'src/app.ts'),
+      path.resolve('/project', 'shared.ts'),
+      path.resolve('/project', 'untracked.ts'),
+    ]);
+  });
+});
+
+describe('stageFile', () => {
+  it('stages the relative path for git add', async () => {
+    mockGitInstance.add.mockResolvedValue(undefined);
+
+    await stageFile(path.resolve('/project', 'src/app.ts'), '/project');
+
+    expect(mockGitInstance.add).toHaveBeenCalledWith(['--', path.join('src', 'app.ts')]);
+  });
+});
+
+describe('hasTrackedChange', () => {
+  it('returns true when git status reports a change', async () => {
+    mockGitInstance.raw.mockResolvedValue('M  src/app.ts\n');
+
+    await expect(hasTrackedChange(path.resolve('/project', 'src/app.ts'), '/project')).resolves.toBe(
+      true
+    );
+    expect(mockGitInstance.raw).toHaveBeenCalledWith([
+      'status',
+      '--short',
+      '--',
+      path.join('src', 'app.ts'),
+    ]);
+  });
+
+  it('returns false when git status is empty', async () => {
+    mockGitInstance.raw.mockResolvedValue('\n');
+
+    await expect(hasTrackedChange(path.resolve('/project', 'src/app.ts'), '/project')).resolves.toBe(
+      false
+    );
   });
 });

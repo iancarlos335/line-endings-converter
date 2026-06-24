@@ -5,7 +5,7 @@ description: Use when line endings on git-changed files need normalizing — CRL
 
 # lecvt — Line Endings Converter
 
-Converts LF ↔ CRLF only on git-changed files (since base branch). Dry-run by default — preview first, write explicitly.
+Converts LF ↔ CRLF only on files changed in the current branch or working tree. Dry-run by default — preview first, write explicitly.
 
 ## Flags
 
@@ -36,5 +36,7 @@ lecvt --to lf --base develop --write
 
 - Dry-run by default — always preview before applying
 - Skips binary files automatically
+- In `--write` mode, stages successful conversions automatically
+- If Git EOL normalization erases the diff, reports an error instead of inventing whitespace changes
 - Only converts files with wrong line endings; already-correct files are untouched
 - Per-file output: ✓ correct, ~ converted, ⊘ skipped binary, ✗ error

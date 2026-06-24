@@ -1,6 +1,14 @@
 import { simpleGit } from 'simple-git';
 import * as path from 'path';
 
+function parsePaths(output: string, cwd: string): string[] {
+  return output
+    .split('\n')
+    .map((f) => f.trim())
+    .filter(Boolean)
+    .map((f) => path.resolve(cwd, f));
+}
+
 export async function resolveBaseBranch(cwd: string): Promise<string> {
   const git = simpleGit(cwd);
 
@@ -34,19 +42,37 @@ export async function resolveBaseBranch(cwd: string): Promise<string> {
 export async function getChangedFiles(base: string, cwd: string): Promise<string[]> {
   const git = simpleGit(cwd);
 
-  let diffOutput: string;
+  let committedOutput: string;
   try {
-    diffOutput = await git.diff([`${base}...HEAD`, '--name-only']);
+    committedOutput = await git.diff([`${base}...HEAD`, '--name-only']);
   } catch {
     // base...HEAD may fail if there are no commits yet; try HEAD alone
-    diffOutput = await git.diff(['--name-only', 'HEAD']);
+    committedOutput = await git.diff(['--name-only', 'HEAD']);
   }
 
-  const files = diffOutput
-    .split('\n')
-    .map((f) => f.trim())
-    .filter(Boolean)
-    .map((f) => path.resolve(cwd, f));
+  const unstagedOutput = await git.diff(['--name-only']);
+  const stagedOutput = await git.diff(['--cached', '--name-only']);
+  const untrackedOutput = await git.raw(['ls-files', '--others', '--exclude-standard']);
 
-  return files;
+  const files = [
+    ...parsePaths(committedOutput, cwd),
+    ...parsePaths(unstagedOutput, cwd),
+    ...parsePaths(stagedOutput, cwd),
+    ...parsePaths(untrackedOutput, cwd),
+  ];
+
+  return Array.from(new Set(files));
+}
+
+export async function stageFile(file: string, cwd: string): Promise<void> {
+  const git = simpleGit(cwd);
+  const relPath = path.relative(cwd, file);
+  await git.add(['--', relPath]);
+}
+
+export async function hasTrackedChange(file: string, cwd: string): Promise<boolean> {
+  const git = simpleGit(cwd);
+  const relPath = path.relative(cwd, file);
+  const output = await git.raw(['status', '--short', '--', relPath]);
+  return output.trim().length > 0;
 }

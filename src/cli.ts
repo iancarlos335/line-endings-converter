@@ -11,7 +11,7 @@ export function parseArgs(argv: string[]): Options {
 
   program
     .name('lecvt')
-    .description('Convert line endings on files changed from the default git branch')
+    .description('Convert line endings on files changed in the current branch or working tree')
     .requiredOption('--to <ending>', 'target line ending: lf or crlf')
     .option('--write', 'apply changes (default: dry-run preview)', false)
     .option('--base <branch>', 'base branch to diff against (default: auto-detect)')
@@ -20,8 +20,8 @@ export function parseArgs(argv: string[]): Options {
       `
 Examples:
   lecvt --to lf                  Dry-run: show which files would be converted to LF
-  lecvt --to crlf --write        Convert changed files to CRLF
-  lecvt --to lf --base develop   Diff against 'develop' branch, convert to LF`
+  lecvt --to crlf --write        Convert changed files to CRLF and stage successful results
+  lecvt --to lf --base develop   Use 'develop' as the branch diff base and convert to LF`
     );
 
   program.parse(argv);
